@@ -18,7 +18,17 @@ configure_tuerto_certs () {
         -d jellyfin.tuerto.net \
         -d www.jellyfin.tuerto.net \
         -d www.seafile.tuerto.net \
-        -d www.nc.tuerto.net
+        -d www.nc.tuerto.net \
+        -d www.pihole.tuerto.net \
+        -d pihole.tuerto.net \
+        -d www.mealie.tuerto.net \
+        -d mealie.tuerto.net \
+        -d www.paperless.tuerto.net \
+        -d paperless.tuerto.net \
+        -d www.readdeck.tuerto.net \
+        -d readdeck.tuerto.net \
+        -d www.cerca.tuerto.net \
+        -d cerca.tuerto.net
 }
 
 renew_certs () {
