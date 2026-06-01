@@ -29,8 +29,7 @@ services:
       SMTP_USER: "cddibble@gmail.com"
       # Enclose your app password in quotes if it contains spaces to ensure Docker reads it correctly
       SMTP_PASSWORD: $SMTP_PASSWORD
-
-
+      COOKIE_SECURE: true
 
 volumes:
   mealie-data:
