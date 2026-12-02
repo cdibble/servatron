@@ -1,14 +1,14 @@
 services:
   mealie:
-    image: ghcr.io/mealie-recipes/mealie:v3.9.2 # 
+    image: ghcr.io/mealie-recipes/mealie:v3.9.2 #
     container_name: mealie
     restart: always
     ports:
-        - "9925:9000" # 
+      - "9925:9000" #
     deploy:
       resources:
         limits:
-          memory: 1000M # 
+          memory: 1000M #
     volumes:
       - mealie-data:/app/data/
     environment:
@@ -29,8 +29,7 @@ services:
       SMTP_USER: "cddibble@gmail.com"
       # Enclose your app password in quotes if it contains spaces to ensure Docker reads it correctly
       SMTP_PASSWORD: $SMTP_PASSWORD
-
-
+      COOKIE_SECURE: true
 
 volumes:
   mealie-data:
