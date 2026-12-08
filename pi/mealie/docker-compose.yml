@@ -8,7 +8,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1000M #
+          memory: 5000M #
     volumes:
       - mealie-data:/app/data/
     environment:
@@ -30,6 +30,7 @@ services:
       # Enclose your app password in quotes if it contains spaces to ensure Docker reads it correctly
       SMTP_PASSWORD: $SMTP_PASSWORD
       COOKIE_SECURE: true
+      SECRET_KEY: ${SECRET_KEY}
 
 volumes:
   mealie-data:

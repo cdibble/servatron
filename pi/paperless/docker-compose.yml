@@ -39,6 +39,7 @@ services:
       - media:/usr/src/paperless/media
       - ./export:/usr/src/paperless/export
       - ./consume:/usr/src/paperless/consume
+      - ${LOCAL_HOME}/Paperless:/usr/src/paperless_main
     env_file: docker-compose.env
     environment:
       PAPERLESS_REDIS: redis://broker:6379
