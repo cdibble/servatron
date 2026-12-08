@@ -26,3 +26,21 @@ Note, these `make` recipes are a work in progress- I'll rebuild with a full pull
    1. ENV vars:
       1. `NEXTCLOUD_POSTGRES_PASSWORD`
 1. Confirm that local volumes are persisted! Otherwise you'll lose data on reboots
+
+
+Here is the existing set of images in use on board:
+```bash
+REPOSITORY              TAG       IMAGE ID       CREATED         SIZE
+jellyfin/jellyfin       latest    56e06d5e87ef   6 weeks ago     514MB
+cddibble/zap2xml        latest    343ddd83263b   22 months ago   49.6MB
+photoprism/photoprism   arm64     19a5d06e00ed   22 months ago   1.73GB
+arm64v8/mariadb         10.11     1ba3efd0815f   23 months ago   386MB
+jellyfin/jellyfin       <none>    132ebc382c5a   23 months ago   398MB
+nextcloud               apache    4f8ef91d8aca   23 months ago   954MB
+mariadb                 10.6      3ff898b7e3b5   23 months ago   379MB
+redis                   alpine    d196fde608b2   23 months ago   30.4MB
+seafileltd/seafile-mc   latest    78259be967c1   24 months ago   1.34GB
+postgres                alpine    d9d449b64180   2 years ago     241MB
+memcached               1.6.18    6f2575dee31b   2 years ago     83MB
+shuaiscott/zap2xml      latest    b8975c4a7b21   3 years ago     45MB
+```

@@ -1,12 +1,11 @@
 # https://github.com/docker/awesome-compose/tree/master/nextcloud-postgres
-version: "3.0"
 services:
   nextcloud:
     image: nextcloud:apache
     environment:
       - REDIS_HOST=redis
       - POSTGRES_HOST=nextcloud_postgres
-      - POSTGRES_PASSWORD=nextcloud
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=nextcloud
       - POSTGRES_USER=nextcloud
       - NEXTCLOUD_TRUSTED_DOMAINS=nc.tuerto.net
@@ -16,11 +15,10 @@ services:
       - redisnet
       - dbnet
     ports:
-      - 8080:80
+      - 8099:80
     restart: always
     volumes:
       - nc_data:/var/www/html
-      - /data/seafile-fuse/cddibble@gmail.com/032fa411-2033-4f08-8c41-c50dd0830067_Photos:/var/www/html/seafile-fuse/cddibble@gmail.com/Photos:shared
     depends_on:
       - db
       - redis
@@ -37,14 +35,15 @@ services:
     image: postgres:alpine
     hostname: nextcloud_postgres
     environment:
-      - POSTGRES_PASSWORD=nextcloud
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=nextcloud
       - POSTGRES_USER=nextcloud
+      - PHP_MEMORY_LIMIT=1024M
     restart: always
     networks:
       - dbnet
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/var/lib/postgresql
     expose:
       - 5432
 
