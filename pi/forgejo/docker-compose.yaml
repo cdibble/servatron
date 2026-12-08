@@ -15,6 +15,10 @@ services:
       - FORGEJO__database__NAME=forgejo
       - FORGEJO__database__USER=forgejo
       - FORGEJO__database__PASSWD=${FORGEJO_DATABASE_PASSWORD}
+      - FORGEJO__mailer__PASSWD=${FORGEJO_SMTP_PASSWORD}
+      - FORGEJO__server__ROOT_URL=${FORGEJO__server__ROOT_URL}
+      - FORGEJO__server__DOMAIN=${FORGEJO__server__DOMAIN}
+      - FORGEJO__service__DISABLE_REGISTRATION=true
     restart: always
     networks:
       - forgejo
