@@ -28,7 +28,9 @@ configure_tuerto_certs () {
         -d www.readdeck.tuerto.net \
         -d readdeck.tuerto.net \
         -d www.cerca.tuerto.net \
-        -d cerca.tuerto.net
+        -d cerca.tuerto.net \
+        -d forgejo.tuerto.net \
+        -d www.forgejo.tuerto.net
 }
 
 renew_certs () {
