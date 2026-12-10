@@ -86,3 +86,12 @@ install:
   sudo kubectl create ns jenkins
   sudo kubectl apply -f jenkins.yaml
 ```
+
+transfer/copy/backup:
+
+```bash
+sudo rsync -a --no-o --no-g -W --partial --info=progress2 \
+    -e "ssh -i $SSH_KEYS_PATH -c chacha20-poly1305@openssh.com -o Compression=no" \
+    $SOURCEPATH \
+    $DEST_USERNAME@$DEST_IP$:$DEST_PATH
+```

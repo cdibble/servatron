@@ -20,7 +20,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1"
+          cpus: "3"
           memory: 5G
         reservations:
           cpus: "0.01"
@@ -32,12 +32,17 @@ services:
     # Optional - may be necessary for docker healthcheck to pass if running in host network mode
     extra_hosts:
       - "host.docker.internal:host-gateway"
+      - "hdhomerun:${HDHOMERUN_IP:?HDHOMERUN_IP must be set in .env}"
   zap2xml:
     profiles: [tvguide]
     container_name: zap2xml
     image: ghcr.io/jef/zap2xml:latest
     environment:
       OUTPUT_FILE: /xmltv/xmltv.xml
+      LINEUP_ID: ${ZAP_LINEUP_ID:-USA-lineupId-DEFAULT}
+      POSTAL_CODE: ${ZAP_POSTAL_CODE:-92103}
+      TIMESPAN: 72
+      TZ: America/Los_Angeles
     volumes:
       - xmltvdata:/xmltv
     restart: unless-stopped  
