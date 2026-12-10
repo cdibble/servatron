@@ -41,11 +41,11 @@ services:
       OUTPUT_FILE: /xmltv/xmltv.xml
       LINEUP_ID: ${ZAP_LINEUP_ID:-USA-lineupId-DEFAULT}
       POSTAL_CODE: ${ZAP_POSTAL_CODE:-92103}
-      TIMESPAN: 72
+      TIMESPAN: 128
       TZ: America/Los_Angeles
     volumes:
       - xmltvdata:/xmltv
-    restart: unless-stopped  
+    restart: unless-stopped
 volumes:
   xmltvdata:
   jellyfin_config:
