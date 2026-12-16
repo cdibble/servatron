@@ -37,6 +37,7 @@ services:
     profiles: [tvguide]
     container_name: zap2xml
     image: ghcr.io/jef/zap2xml:latest
+    platform: linux/amd64
     environment:
       OUTPUT_FILE: /xmltv/xmltv.xml
       LINEUP_ID: ${ZAP_LINEUP_ID:-USA-lineupId-DEFAULT}

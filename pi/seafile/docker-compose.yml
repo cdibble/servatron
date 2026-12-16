@@ -68,6 +68,24 @@ services:
       - SEAFILE_SERVICE_URL=https://seafile.tuerto.net
       - SEAFILE_SERVER_HOSTNAME=0.0.0.0 # Specifies your host name if https is enabled.
       - SEAFILE_FILE_SERVER_ROOT=https://seafile.tuerto.net/seafhttp
+      - MAX_DOWNLOAD_DIR_SIZE=10240 # Folder download cap in MB. 0 is not unlimited.
+    # 10.0.1 only writes seafile.conf on first init, so set the cap before start.
+    command:
+      - /bin/bash
+      - -c
+      - |
+        conf=/shared/seafile/conf/seafile.conf
+        limit="$${MAX_DOWNLOAD_DIR_SIZE}"
+        if [ -f "$$conf" ]; then
+          if grep -Eq '^[[:space:]]*max_download_dir_size[[:space:]]*=' "$$conf"; then
+            sed -i -E "s/^[[:space:]]*max_download_dir_size[[:space:]]*=.*/max_download_dir_size=$${limit}/" "$$conf"
+          elif grep -Eq '^[[:space:]]*\[fileserver\][[:space:]]*$$' "$$conf"; then
+            sed -i "/\\[fileserver\\]/a max_download_dir_size=$${limit}" "$$conf"
+          else
+            printf '\n[fileserver]\nmax_download_dir_size=%s\n' "$$limit" >> "$$conf"
+          fi
+        fi
+        exec /sbin/my_init -- /scripts/enterpoint.sh
     depends_on:
       - db
       - memcached
