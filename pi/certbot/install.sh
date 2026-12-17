@@ -21,7 +21,7 @@ DOMAINS=(
 )
 
 install () {
-    sudo apt-get install -y certbot python3-certbot-nginx
+    sudo apt-get install -y certbot python3-certbot-nginx bind9-dnsutils
 }
 
 certbot_package_file () {
@@ -72,9 +72,26 @@ unpark_tls_sites () {
     sudo rmdir "${SITES_PARKED}"
 }
 
+has_public_dns () {
+    [[ -n "$(dig +short @1.1.1.1 "$1" A "$1" AAAA)" ]]
+}
+
+check_dns () {
+    for d in "${DOMAINS[@]}"; do
+        if has_public_dns "${d}"; then echo "ok       ${d}"; else echo "MISSING  ${d}"; fi
+    done
+}
+
 request_cert () {
     local args=()
-    for d in "${DOMAINS[@]}"; do args+=(-d "${d}"); done
+    for d in "${DOMAINS[@]}"; do
+        if has_public_dns "${d}"; then
+            args+=(-d "${d}")
+        else
+            echo "Skipping ${d}: no public DNS record" >&2
+        fi
+    done
+    [[ ${#args[@]} -gt 0 ]] || return 1
     sudo certbot certonly --webroot -w "${WEBROOT}" \
         --cert-name "${CERT_NAME}" \
         --deploy-hook "systemctl reload nginx" \
