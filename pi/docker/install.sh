@@ -25,3 +25,17 @@ install () {
     # enable start on reboott
     sudo systemctl enable docker.service
 }
+
+
+install_modern () {
+    USER=conman
+    sudo apt-get update
+    sudo apt-get install -y \
+        ca-certificates \
+        curl \
+        gnupg
+    curl -fsSL https://get.docker.com -o get-docker.sh
+    sudo sh get-docker.sh
+    sudo usermod -aG docker $USER
+    rm get-docker.sh
+}

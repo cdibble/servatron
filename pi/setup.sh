@@ -9,6 +9,7 @@ update_os () {
 setup_github () {
     ssh-keygen -t ed25519 -C "cddibble@gmail.com"
     eval "$(ssh-agent -s)"
+    chmod 600 ~/.ssh/id_ed25519
     ssh-add ~/.ssh/id_ed25519
     cat ~/.ssh/id_ed25519.pub
 }

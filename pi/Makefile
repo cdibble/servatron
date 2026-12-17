@@ -21,6 +21,12 @@ install_certbot:
 configure_certbot:
 	./certbot/install.sh configure_tuerto_certs
 
+test_certbot:
+	./certbot/install.sh test_certs
+
+test_certbot_renewal:
+	./certbot/install.sh test_renewal
+
 start_seafile:
 	./seafile/docker-compose.yml up
 
