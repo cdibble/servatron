@@ -21,9 +21,6 @@ install_certbot:
 configure_certbot:
 	./certbot/install.sh configure_tuerto_certs
 
-check_dns:
-	./certbot/install.sh check_dns
-
 test_certbot:
 	./certbot/install.sh test_certs
 

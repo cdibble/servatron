@@ -1,27 +1,11 @@
 #!/bin/bash
 
 CERT_NAME=tuerto.net
-WEBROOT=/var/www/letsencrypt
-SITES_ENABLED=/etc/nginx/sites-enabled
-SITES_PARKED=/etc/nginx/sites-parked
-
-DOMAINS=(
-    tuerto.net www.tuerto.net
-    seafile.tuerto.net www.seafile.tuerto.net
-    nc.tuerto.net www.nc.tuerto.net
-    photoprism.tuerto.net www.photoprism.tuerto.net
-    jellyfin.tuerto.net www.jellyfin.tuerto.net
-    pihole.tuerto.net www.pihole.tuerto.net
-    mealie.tuerto.net www.mealie.tuerto.net
-    paperless.tuerto.net www.paperless.tuerto.net
-    readdeck.tuerto.net www.readdeck.tuerto.net
-    cerca.tuerto.net www.cerca.tuerto.net
-    vaultwarden.tuerto.net www.vaultwarden.tuerto.net
-    forgejo.tuerto.net www.forgejo.tuerto.net
-)
+DOMAINS=(tuerto.net '*.tuerto.net')
+CLOUDFLARE_INI=/etc/letsencrypt/cloudflare.ini
 
 install () {
-    sudo apt-get install -y certbot python3-certbot-nginx bind9-dnsutils
+    sudo apt-get install -y certbot python3-certbot-nginx python3-certbot-dns-cloudflare
 }
 
 certbot_package_file () {
@@ -59,63 +43,37 @@ install_tls_snippets () {
     done
 }
 
-park_tls_sites () {
-    sudo mkdir -p "${SITES_PARKED}"
-    for site in "${SITES_ENABLED}"/*; do
-        [[ "$(basename "${site}")" == 00-default.conf ]] && continue
-        sudo mv "${site}" "${SITES_PARKED}/"
-    done
-}
-
-unpark_tls_sites () {
-    sudo find "${SITES_PARKED}" -mindepth 1 -maxdepth 1 -exec mv -t "${SITES_ENABLED}/" {} +
-    sudo rmdir "${SITES_PARKED}"
-}
-
-has_public_dns () {
-    [[ -n "$(dig +short @1.1.1.1 "$1" A "$1" AAAA)" ]]
-}
-
-check_dns () {
-    for d in "${DOMAINS[@]}"; do
-        if has_public_dns "${d}"; then echo "ok       ${d}"; else echo "MISSING  ${d}"; fi
-    done
-}
-
-request_cert () {
-    local args=()
-    for d in "${DOMAINS[@]}"; do
-        if has_public_dns "${d}"; then
-            args+=(-d "${d}")
-        else
-            echo "Skipping ${d}: no public DNS record" >&2
-        fi
-    done
-    [[ ${#args[@]} -gt 0 ]] || return 1
-    sudo certbot certonly --webroot -w "${WEBROOT}" \
-        --cert-name "${CERT_NAME}" \
-        --deploy-hook "systemctl reload nginx" \
-        "$@" "${args[@]}"
-}
-
-# Port 80 must be forwarded to this box for the HTTP-01 challenge.
-configure_tuerto_certs () {
-    sudo mkdir -p "${WEBROOT}"
-    install_tls_snippets || return
-
-    if sudo test -d "/etc/letsencrypt/live/${CERT_NAME}"; then
-        request_cert "$@"
+# Token needs Zone > DNS > Edit on tuerto.net. Pass CLOUDFLARE_API_TOKEN or enter it when prompted.
+install_cloudflare_credentials () {
+    if sudo test -f "${CLOUDFLARE_INI}" && [[ -z "${CLOUDFLARE_API_TOKEN}" ]]; then
         return
     fi
-
-    park_tls_sites
-    if sudo nginx -t && sudo systemctl restart nginx && request_cert "$@"; then
-        unpark_tls_sites
-        sudo nginx -t && sudo systemctl reload nginx
-    else
-        unpark_tls_sites
-        return 1
+    local token="${CLOUDFLARE_API_TOKEN}"
+    if [[ -z "${token}" ]]; then
+        read -rsp "Cloudflare API token: " token
+        echo
     fi
+    [[ -n "${token}" ]] || return 1
+    sudo mkdir -p /etc/letsencrypt
+    sudo install -m 600 /dev/null "${CLOUDFLARE_INI}"
+    echo "dns_cloudflare_api_token = ${token}" | sudo tee "${CLOUDFLARE_INI}" >/dev/null
+}
+
+configure_tuerto_certs () {
+    install_tls_snippets || return
+    install_cloudflare_credentials || return
+
+    local args=()
+    for d in "${DOMAINS[@]}"; do args+=(-d "${d}"); done
+    sudo certbot certonly \
+        --dns-cloudflare \
+        --dns-cloudflare-credentials "${CLOUDFLARE_INI}" \
+        --dns-cloudflare-propagation-seconds 30 \
+        --cert-name "${CERT_NAME}" \
+        --deploy-hook "systemctl reload-or-restart nginx" \
+        "$@" "${args[@]}" || return
+
+    sudo nginx -t && sudo systemctl reload-or-restart nginx
 }
 
 test_certs () {
