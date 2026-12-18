@@ -1,7 +1,7 @@
 version: "3.2"
 services:
   db:
-    image: mariadb:10.6
+    image: mariadb:10.11
     container_name: seafile-mysql
     restart: always
     environment:
@@ -27,7 +27,7 @@ services:
       - seafile-net
 
   seafile:
-    image: seafileltd/seafile-mc:10.0.1
+    image: seafileltd/seafile-mc:11.0.13
     container_name: seafile
     restart: always
     networks:
