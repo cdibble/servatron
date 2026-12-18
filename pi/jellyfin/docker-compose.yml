@@ -51,7 +51,6 @@ services:
     profiles: [main]
     image: jvmilazz0/kavita:latest
     container_name: kavita
-    user: "1000:1000"
     volumes:
       - "/Volumes/T7 Shield/media/eBooks:/ebooks:ro"
       - ./kavita-config:/kavita/config
