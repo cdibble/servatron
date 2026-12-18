@@ -6,6 +6,8 @@ k3s.yaml
 *.sql
 *.sql.gz
 pi/vaultwarden/vw-data/
+pi/trek/data/
+pi/trek/uploads/
 pi/paperless/export/
 pi/paperless/import/
 pi/pihole/etc-pihole/
